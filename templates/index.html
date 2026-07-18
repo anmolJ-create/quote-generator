@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator & History</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { color: #2c3e50; margin-bottom: 20px; }
+        .dashboard-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .display-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 6px solid #3498db;
+        }
+        .quote-text {
+            font-size: 20px;
+            font-style: italic;
+            color: #34495e;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .quote-author {
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+        .btn-generate {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .btn-generate:hover { background-color: #2980b9; }
+        .history-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .history-box h2 { margin-top: 0; color: #2c3e50; font-size: 20px; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .history-item {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-left: 3px solid #bdc3c7;
+            border-radius: 4px;
+        }
+        .history-item p { margin: 0 0 5px 0; font-size: 14px; color: #34495e; }
+        .history-item span { font-size: 12px; color: #95a5a6; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>✨ Random Quote Hub</h1>
+    <div class="dashboard-container">
+        
+        <div class="display-box">
+            <div class="quote-text" id="currentQuote">Click the button below to fetch an inspiring statement.</div>
+            <div class="quote-author" id="currentAuthor"></div>
+            <button class="btn-generate" onclick="generateNewQuote()">Generate Quote</button>
+        </div>
+
+        <div class="history-box">
+            <h2>📜 Search & Retrieval History</h2>
+            <div class="history-list" id="historyList"></div>
+        </div>
+
+    </div>
+
+    <script>
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/quote/history');
+                const items = await response.json();
+                const container = document.getElementById('historyList');
+                container.innerHTML = '';
+                
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <p>"${item.quote}"</p>
+                        <span>— ${item.author}</span>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function generateNewQuote() {
+            try {
+                const response = await fetch('/api/quote/generate', { method: 'POST' });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('currentQuote').innerText = `"${data.quote}"`;
+                    document.getElementById('currentAuthor').innerText = `— ${data.author}`;
+                    loadHistory();
+                } else {
+                    alert("Failed to grab quote from external server.");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadHistory();
+    </script>
+</body>
+</html>
